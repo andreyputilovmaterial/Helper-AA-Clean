@@ -18,3 +18,6 @@ Desktop.ini
 .AppleDouble
 .LSOverride
 ._*
+
+# Provisional planning notes (e.g. .roadmap-reorder-arguments.md)
+.roadmap-*
