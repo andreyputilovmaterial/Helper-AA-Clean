@@ -510,9 +510,11 @@ class ValidationError(RuntimeError):
 def read_data_file_path(workbook):
     """Read the data-file path from ``Main``!C13 and return it as ``Path``.
 
-    Fails with an exception when the cell is empty, the path does not exist,
-    or it is not a file.  This is pre-step #0; the returned path is the
-    "global config" the rest of the run relies on.
+    The path is resolved to its absolute form as soon as it is read, so the
+    rest of the run (and the CSV logs) always works with the real path rather
+    than a relative one.  Fails with an exception when the cell is empty, the
+    path does not exist, or it is not a file.  This is pre-step #0; the
+    returned path is the "global config" the rest of the run relies on.
     """
     try:
         worksheet = workbook.Sheets(MAIN_SHEET_NAME)
@@ -529,7 +531,7 @@ def read_data_file_path(workbook):
         raise RuntimeError(
             f"data file path is empty in '{MAIN_SHEET_NAME}'!{DATA_FILE_CELL}"
         )
-    path = Path(text)
+    path = Path(text).resolve()
     if not path.exists():
         raise FileNotFoundError(
             f"data file not found: {path} "
@@ -1025,7 +1027,9 @@ def run_workbook(
         DATA_FILE_PATH = read_data_file_path(workbook)
         print(f"data file: {DATA_FILE_PATH}")
 
-        aa_file = aa_file if aa_file is not None else Path(path)
+        aa_file = (
+            Path(aa_file).resolve() if aa_file is not None else Path(path).resolve()
+        )
 
         ran = 0
         for action_key in actions:
@@ -1145,7 +1149,7 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    path = Path(args.path)
+    path = Path(args.path).resolve()
     if path.is_dir():
         print(f"expected a file, got a directory: {path}", file=sys.stderr)
         return 1

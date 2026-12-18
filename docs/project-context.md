@@ -1,6 +1,14 @@
 # Project Context — Helper-AA-Clean
 
-> Last updated: 2026-11-11
+> Last updated: 2026-12-18
+> (2026-12-18) `run_aa_workbook.py` now resolves both logged paths to their
+> absolute form **at read time**, not at logging time.  The AA/map file path
+> from the CLI (`Path(args.path)` in `main()`) and the data-file path read
+> from `Main`!C13 (`read_data_file_path`) are each passed through `.resolve()`
+> as soon as they are read, so the rest of the run (working copy, log
+> location, CSV rows) always works with the real absolute path.  This fixes
+> `aa_run_log.csv` previously logging the AA file as a relative
+> `../../map.xlsm` while the data file was logged absolute.
 > (2026-11-11) Restructured and expanded `README.md`: a top-level "two
 > programs" table, one section per program with purpose + expected output,
 > the `--program` keys for `run_aa_workbook` (`commit_save`, `reload`,
@@ -175,13 +183,15 @@ Clean old backup sheets out of AA (Excel) workbooks. Backup sheets are named
   child window and sending it a mouse click. Validation-error text and the
   `AnalysisValidation` sheet are captured for the failure report.
 - **Pre-step #0 reads the data file path.** Cell `C13` on `Main` is read
-  into the module global `DATA_FILE_PATH` (a `Path`), its existence is
-  verified, and after commit/save the file's mtime must advance (the
-  "recently edited" check).
+  into the module global `DATA_FILE_PATH` (a `Path`, resolved to its absolute
+  form at read time), its existence is verified, and after commit/save the
+  file's mtime must advance (the "recently edited" check).
 - **CSV log next to the AA file.** Each action appends one row to
   `aa_run_log.csv` (created on first use) with datetime, program, aa_file,
-  data_file, result, and validation_details. Each auto program is logged as
-  one row with the first validation failure of its cycle.
+  data_file, result, and validation_details. `aa_file` and `data_file` are
+  logged as resolved absolute paths (both are resolved at read time, so the
+  same value is used throughout and written to the log). Each auto program is
+  logged as one row with the first validation failure of its cycle.
 
 ## 4. Findings / gotchas
 
