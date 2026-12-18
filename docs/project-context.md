@@ -1,6 +1,11 @@
 # Project Context — Helper-AA-Clean
 
 > Last updated: 2026-12-18
+> (2026-12-18) Added `.clinerules/24-git-tag-messages.md` — a style guide for the
+> annotated-tag message: a short user-facing first line, `Added`/`Changed`/
+> `Fixed`/`Removed` bullet groups, and the previous-*version* comparison baseline
+> (e.g. `v1.002.000` summarizes against the last `v1.001.*` tag, not the previous
+> revision).
 > (2026-12-18) `run_aa_workbook.py` can now emit the map/working-copy filename.
 > `--program print_working_copy` (a pseudo-program kept out of `ACTIONS` so it
 > never reaches `plan_steps`) prints the working-copy path
@@ -138,8 +143,8 @@ Clean old backup sheets out of AA (Excel) workbooks. Backup sheets are named
   matching, data-file-path reading, and pass/fail outcome logic (no COM
   needed, so it runs on any OS).
 - `.clinerules/` — repo rules for non-interactive commands, project context,
-  code style/errors, commit-message wording/process, and GitHub issue
-  references.
+  code style/errors, commit-message wording/process, GitHub issue references,
+  and tag-message style.
 
 ## 3. Key decisions & reasoning
 
