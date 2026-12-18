@@ -180,7 +180,9 @@ Before launching Excel, the script copies the input next to itself as
 `<name>-working-automated-YYYY-MM-DD.xlsm` (same extension) and runs only
 against that copy.  The original is never opened or saved, so the macros'
 repeated saves (and any crash mid-run) leave the original untouched.  A
-previous working copy from the same day is overwritten.
+previous working copy from the same day is overwritten.  `--program
+print_working_copy` prints this path (with `--date` overriding the date) and
+exits without running, so a batch script can capture the name ahead of time.
 
 Requirements (Windows only):
 
@@ -199,16 +201,19 @@ python src/run_aa_workbook/run_aa_workbook.py --program {reload,commit_save,vali
 | --- | --- |
 | `path` | Excel file (`.xlsx` / `.xlsm`) to open and run |
 | `--program KEY` | which program to run; exactly one per run (required) |
+| `--date YYYY-MM-DD` | run date used in the working-copy filename (default: today); pass the same value to `--program print_working_copy` and the run to keep the name stable across midnight |
 | `--visible` | show the Excel window (default hidden) |
 | `--leave-open` | keep Excel/workbook open (debugging) |
 | `--idle-timeout S` | max seconds to wait for Excel to report idle after a macro; a timeout only warns and continues (default 10) |
 | `--settle S` | extra seconds after idle (default 1.0) |
 
 Program keys: `reload`, `commit_save`, `validate`, `auto_apply_aa`,
-`auto_reload_aa`.  Both auto keys expand to `commit_save` -> `reload` ->
-`commit_save`; `auto_reload_aa` treats the second commit/save's validation
-failure as success, while `auto_apply_aa` treats it as a failure.  Exactly one
-is selected per invocation via `--program`.
+`auto_reload_aa`, and `print_working_copy`.  `print_working_copy` is not a real
+action: it prints the working-copy path for `path` and exits without running
+anything.  Both auto keys expand to `commit_save` -> `reload` -> `commit_save`;
+`auto_reload_aa` treats the second commit/save's validation failure as success,
+while `auto_apply_aa` treats it as a failure.  Exactly one is selected per
+invocation via `--program`.
 
 ### Macro configuration
 

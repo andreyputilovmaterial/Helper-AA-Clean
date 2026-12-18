@@ -21,7 +21,9 @@ dismissing the message boxes programmatically as they appear.
 Before running anything it makes a working copy of the input file next to
 the original (``<name>-working-automated-YYYY-MM-DD.xlsm``) and runs only
 against that copy, so the original is never touched even though the macros
-save repeatedly.
+save repeatedly.  ``--program print_working_copy`` prints that path and exits
+without running (``--date`` overrides the date), so a batch script can capture
+the name before the run.
 
 Message boxes
 -------------
@@ -132,6 +134,12 @@ COMMIT_SAVE = "commit_save"
 VALIDATE = "validate"
 AUTO_APPLY_AA = "auto_apply_aa"
 AUTO_RELOAD_AA = "auto_reload_aa"
+
+#: Pseudo-program that prints the working-copy path and exits without running.
+#: It is deliberately not part of ``ACTIONS`` (it never reaches ``plan_steps``
+#: or the macro runner); it only widens the ``--program`` choices.
+# Example usage: for /f "delims=" %%i in ('"%PY%" "%SCRIPT%" --program print_working_copy "%AAFILE%"') do set "MAPFILE=%%i"
+PRINT_WORKING_COPY = "print_working_copy"
 
 #: Path to the external data file the macros read/write.  Read from
 #: ``Main``!C13 before any action runs (pre-step #0) and shared globally so
@@ -1096,6 +1104,16 @@ def run_workbook(
                 pass
 
 
+def parse_iso_date(text):
+    """Parse a ``YYYY-MM-DD`` date string into a ``datetime.date``."""
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"expected a YYYY-MM-DD date, got {text!r}"
+        )
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="run_aa_workbook.py",
@@ -1108,8 +1126,24 @@ def build_parser():
     parser.add_argument(
         "--program",
         required=True,
-        choices=list(ACTIONS),
-        help="which program to run (exactly one per run); choices: %(choices)s",
+        choices=list(ACTIONS) + [PRINT_WORKING_COPY],
+        help=(
+            "which program to run; exactly one per run.  "
+            f"{PRINT_WORKING_COPY} prints the working-copy path and exits.  "
+            "choices: %(choices)s"
+        ),
+    )
+    parser.add_argument(
+        "--date",
+        type=parse_iso_date,
+        default=None,
+        metavar="YYYY-MM-DD",
+        help=(
+            "run date used in the working-copy filename (default: today); "
+            f"pass the same value to --program {PRINT_WORKING_COPY} and the "
+            "real run so a batch can capture the name before a midnight-crossing "
+            "run"
+        ),
     )
     parser.add_argument(
         "--visible",
@@ -1163,6 +1197,10 @@ def main(argv=None):
         )
         return 1
 
+    if args.program == PRINT_WORKING_COPY:
+        print(working_copy_path(path, today=args.date))
+        return 0
+
     actions = [args.program]
 
     steps = plan_steps(actions)
@@ -1176,7 +1214,7 @@ def main(argv=None):
     try:
         log_event(EVENT_PROGRAM_STARTED, EVENT_PHASE_STARTED)
 
-        working_path = make_working_copy(path)
+        working_path = make_working_copy(path, today=args.date)
         print(f"working copy: {working_path}")
 
         log_path = path.parent / LOG_FILENAME

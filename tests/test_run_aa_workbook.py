@@ -669,6 +669,52 @@ def test_parser_requires_program():
         ruw.build_parser().parse_args(["some.xlsm"])
 
 
+def test_parser_accepts_print_working_copy_program():
+    args = ruw.build_parser().parse_args(
+        ["some.xlsm", "--program", ruw.PRINT_WORKING_COPY]
+    )
+    assert args.program == ruw.PRINT_WORKING_COPY
+
+
+def test_parser_date_parses_iso():
+    args = ruw.build_parser().parse_args(
+        ["some.xlsm", "--program", "validate", "--date", "2026-11-11"]
+    )
+    assert args.date == date(2026, 11, 11)
+
+
+def test_parser_date_rejects_non_iso():
+    with pytest.raises(SystemExit):
+        ruw.build_parser().parse_args(
+            ["some.xlsm", "--program", "validate", "--date", "11/11/2026"]
+        )
+
+
 def test_parser_rejects_unknown_program():
     with pytest.raises(SystemExit):
         ruw.build_parser().parse_args(["some.xlsm", "--program", "nope"])
+
+
+def test_main_print_working_copy_emits_path(capsys, tmp_path):
+    src = tmp_path / "MyAA.xlsm"
+    src.write_bytes(b"x")
+    rc = ruw.main(
+        ["--program", ruw.PRINT_WORKING_COPY, "--date", "2026-11-11", str(src)]
+    )
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert out.strip() == str(
+        src.resolve().parent / "MyAA-working-automated-2026-11-11.xlsm"
+    )
+
+
+def test_main_print_working_copy_defaults_to_today(capsys, tmp_path):
+    src = tmp_path / "MyAA.xlsm"
+    src.write_bytes(b"x")
+    rc = ruw.main(["--program", ruw.PRINT_WORKING_COPY, str(src)])
+    assert rc == 0
+    out = capsys.readouterr().out
+    expected = str(
+        src.resolve().parent / f"MyAA-working-automated-{date.today():%Y-%m-%d}.xlsm"
+    )
+    assert out.strip() == expected

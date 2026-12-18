@@ -49,6 +49,15 @@ directory as the AA file:
 - `aa_event_log.csv` — a more detailed event log for debugging (`datetime`,
   `event`, `phase`).
 
+The run works on a temporary working copy next to the original, named
+`<name>-working-automated-YYYY-MM-DD.xlsm` (same directory, overwritten daily),
+so the original is never touched.  To learn that name ahead of time — for
+example so a `.bat` file can capture it and copy the result elsewhere — run
+with `--program print_working_copy`, which prints the path and exits without
+doing anything.  `--date YYYY-MM-DD` overrides the date in the name; pass the same
+value to both the capture and the real run so the name cannot change if the
+run crosses midnight.
+
 ## 2. Purge / clean backups — `clean_aa_backups`
 
 **Purpose.** Remove old, timestamped backup sheets from an AA workbook while
@@ -79,8 +88,9 @@ python -m venv .venv
 .venv/Scripts/python.exe src/run_aa_workbook/run_aa_workbook.py --program auto_apply_aa path/to/analysis_author.xlsm
 ```
 
-`--program` accepts `commit_save`, `reload`, `validate`, `auto_apply_aa`, or
-`auto_reload_aa`.
+`--program` accepts `commit_save`, `reload`, `validate`, `auto_apply_aa`,
+`auto_reload_aa`, or `print_working_copy` (print the working-copy path and
+exit).
 
 ### To purge/clean backups
 

@@ -1,6 +1,15 @@
 # Project Context — Helper-AA-Clean
 
 > Last updated: 2026-12-18
+> (2026-12-18) `run_aa_workbook.py` can now emit the map/working-copy filename.
+> `--program print_working_copy` (a pseudo-program kept out of `ACTIONS` so it
+> never reaches `plan_steps`) prints the working-copy path
+> (`<name>-working-automated-YYYY-MM-DD.xlsm`) and exits without running, so a
+> batch script can capture the name in a variable, run the real program, then
+> copy the file by that name.  `--date YYYY-MM-DD` overrides the date in the
+> filename so the same value can be passed to both invocations, keeping the name
+> stable across a midnight-crossing run.  `--program` stays required; `main()`
+> threads `args.date` into `make_working_copy()`.
 > (2026-12-18) `run_aa_workbook.py` now resolves both logged paths to their
 > absolute form **at read time**, not at logging time.  The AA/map file path
 > from the CLI (`Path(args.path)` in `main()`) and the data-file path read
